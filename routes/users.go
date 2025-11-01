@@ -14,5 +14,9 @@ func RegisterUserRoutes(api *gin.RouterGroup) {
 		controllers.GetAllUsers(ctx)
 	})
 
+	api.POST("/register", func(ctx *gin.Context) {
+
+	})
+
 	println("Routers are registered!")
 }

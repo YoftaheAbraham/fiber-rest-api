@@ -2,6 +2,7 @@ package controllers
 
 import (
 	"context"
+	"fmt"
 	"net/http"
 
 	"github.com/YoftaheAbraham/fiber-rest-api/db"
@@ -15,7 +16,8 @@ type User struct {
 }
 
 func GetAllUsers(ctx *gin.Context) {
-	rows, err := db.Conn.Query(context.Background(), `SELECT Id, Name, email FROM public.users ORDER BY id ASC`)
+	fmt.Println("Users handler...")
+	rows, err := db.Conn.Query(context.Background(), `SELECT * FROM public.users`)
 	if err != nil {
 		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
@@ -31,6 +33,7 @@ func GetAllUsers(ctx *gin.Context) {
 		}
 		users = append(users, u)
 	}
+	fmt.Print(users)
 
 	ctx.JSON(http.StatusOK, users)
 }
