@@ -1,26 +1,36 @@
 package controllers
 
 import (
+	"context"
 	"net/http"
 
+	"github.com/YoftaheAbraham/fiber-rest-api/db"
 	"github.com/gin-gonic/gin"
 )
 
-type Users struct {
-	ID       string `json:"id"`
-	Name     string `json:"name"`
-	Email    string `json:"email"`
-	Password string `json:"password"`
+type User struct {
+	ID    string `json:"id"`
+	Name  string `json:"name"`
+	Email string `json:"email"`
 }
 
-func GetAllUsers(ctx *gin.Context) error {
-	println("User route requested")
+func GetAllUsers(ctx *gin.Context) {
+	rows, err := db.Conn.Query(context.Background(), `SELECT Id, Name, email FROM public.users ORDER BY id ASC`)
+	if err != nil {
+		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+	defer rows.Close()
 
-	user := []Users{
-		{ID: "1", Name: "John Doe", Email: "john.doe@example.com", Password: "password"},
-		{ID: "2", Name: "Jane Doe", Email: "jane.doe@example.com", Password: "password"},
+	var users []User
+	for rows.Next() {
+		var u User
+		if err := rows.Scan(&u.ID, &u.Name, &u.Email); err != nil {
+			ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+			return
+		}
+		users = append(users, u)
 	}
 
-	ctx.JSON(http.StatusOK, user)
-	return nil
+	ctx.JSON(http.StatusOK, users)
 }

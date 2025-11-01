@@ -9,6 +9,7 @@ import (
 
 func RegisterUserRoutes(api *gin.RouterGroup) {
 	fmt.Println("Registering routes...")
+
 	api.GET("/", func(ctx *gin.Context) {
 		controllers.GetAllUsers(ctx)
 	})
