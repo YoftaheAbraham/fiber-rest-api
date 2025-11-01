@@ -39,9 +39,15 @@ func GetAllUsers(ctx *gin.Context) {
 }
 
 func RegisterUser(ctx *gin.Context) {
-	_, err := db.Conn.Query(context.Background(), `INSERT INTO users(Name, email) VALUES("Jordan", "jordan@gmail.com")`)
+	fmt.Println("Register hander updated")
+	_, err := db.Conn.Exec(context.Background(),
+		`INSERT INTO public.users (Name, email) VALUES ($1, $2)`,
+		"Jordan", "jordan@gmail.com",
+	)
 	if err != nil {
 		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
+
+	ctx.JSON(http.StatusCreated, gin.H{"message": "User registered successfully"})
 }
